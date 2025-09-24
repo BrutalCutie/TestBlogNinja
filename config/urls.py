@@ -17,14 +17,13 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
-from blog.api import blog_api
-from users.api import user_api
+from .api import api
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
 
-    path('blog/', blog_api.urls),
-    path('users/', user_api.urls)
+    path("api/", api.urls)
 
 
 ]

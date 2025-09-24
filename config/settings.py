@@ -43,7 +43,15 @@ INSTALLED_APPS = [
 
     "blog",
     "users",
+
+    'ninja',
+    'ninja_jwt',
 ]
+
+
+NINJA_JWT = {
+    'USER_ID_FIELD': 'username',  # Используем username как идентификатор
+}
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

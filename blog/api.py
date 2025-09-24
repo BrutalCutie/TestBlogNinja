@@ -1,14 +1,14 @@
-from ninja import NinjaAPI
+from ninja import Router
 from .models import Article, Commentary, Category
 from .schema import ArticleSchema, ArticleSchemaGet
 from django.shortcuts import get_object_or_404
 
 
-blog_api = NinjaAPI()
+router = Router()
 
 
 # C
-@blog_api.post("/articles", response={201: ArticleSchema})
+@router.post("/articles", response={201: ArticleSchema})
 def article_create(request, article: ArticleSchema):
     article_category = get_object_or_404(Category, pk=article.category)
     Article.objects.create(
@@ -19,12 +19,12 @@ def article_create(request, article: ArticleSchema):
 
 
 # R
-@blog_api.get("/articles/{article_id}", response=ArticleSchemaGet)
+@router.get("/articles/{article_id}", response=ArticleSchemaGet)
 def aticle_retrieve(request, article_id: int):
     return get_object_or_404(Article, id=article_id)
 
 
-@blog_api.get('/articles', response=list[ArticleSchemaGet])
+@router.get('/articles', response=list[ArticleSchemaGet])
 def articles_list(request):
     return Article.objects.select_related('category').all()
 

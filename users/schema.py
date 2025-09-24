@@ -6,3 +6,8 @@ class UserSchema(Schema):
     last_name: str
     username: str
     password: str
+
+
+class LoginSchema(Schema):
+    username: str
+    password: str
