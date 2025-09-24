@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from ninja import Schema
@@ -11,10 +12,10 @@ class CategorySchema(Schema):
 class ArticleSchema(Schema):
     title: str
     text: str
-    category: CategorySchema
+    category: int
 
 
-class ArticleSchemaGet(Schema):
+class ArticleGetSchema(Schema):
     id: int
     title: str
     text: str
@@ -25,3 +26,26 @@ class ArticleUpdateSchema(Schema):
     title: Optional[str] = None
     text: Optional[str] = None
     category: Optional[int] = None
+
+
+class CommentarySchema(Schema):
+    article: int
+    text: str
+
+
+class CommentaryArticleSchema(Schema):
+    id: int
+    title: str
+    text: str
+
+
+class CommentaryGetSchema(Schema):
+    id: int
+    text: str
+    created_at: datetime
+    updated_at: datetime
+    article: CommentaryArticleSchema
+
+
+class CommentaryUpdateSchema(Schema):
+    text: Optional[str] = None

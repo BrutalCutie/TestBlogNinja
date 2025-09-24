@@ -10,8 +10,10 @@ from .schema import UserSchema, LoginSchema
 
 router = Router()
 
+AUTH_TAG = ["Auth"]
 
-@router.post("/register", response={201: UserSchema})
+
+@router.post("/register", response={201: UserSchema}, tags=AUTH_TAG)
 def create_user(request, user_data: UserSchema):
     if User.objects.filter(username=user_data.username).exists():
         raise NotUniqueUsername
@@ -26,7 +28,7 @@ def create_user(request, user_data: UserSchema):
     return user_data
 
 
-@router.post('/login')
+@router.post('/login', tags=AUTH_TAG)
 def login(request, credentials: LoginSchema):
     user = authenticate(username=credentials.username, password=credentials.password)
     if user is not None:
