@@ -4,6 +4,7 @@ from ninja.errors import HttpError
 from ninja_jwt.authentication import JWTAuth
 from ninja_jwt.tokens import RefreshToken
 
+from config.custom_errors import NotUniqueUsername
 from .models import User
 from .schema import UserSchema, LoginSchema
 
@@ -11,15 +12,18 @@ router = Router()
 
 
 @router.post("/register", response={201: UserSchema})
-def create_user(request, article: UserSchema):
-    user = User(
-        username=article.username,
-        first_name=article.first_name,
-        last_name=article.last_name,
+def create_user(request, user_data: UserSchema):
+    if User.objects.filter(username=user_data.username).exists():
+        raise NotUniqueUsername
+
+    user_data = User(
+        username=user_data.username,
+        first_name=user_data.first_name,
+        last_name=user_data.last_name,
     )
-    user.set_password(article.password)
-    user.save()
-    return user
+    user_data.set_password(user_data.password)
+    user_data.save()
+    return user_data
 
 
 @router.post('/login')
@@ -32,9 +36,3 @@ def login(request, credentials: LoginSchema):
             'refresh': str(refresh),
         }
     raise HttpError(401, "Неверные учетные данные")
-
-
-# Защищенный эндпоинт
-@router.get('/hello', auth=JWTAuth())
-def hello(request):
-    return {"result": "Hello World"}
