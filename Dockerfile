@@ -11,7 +11,7 @@ COPY requirements.txt .
 #    rm -rf /var/lib/apt/lists/* && \
 #    pip install -r requirements.txt --no-cache-dir
 
-RUN pip install -r requirements.txt --no-cache-dir
+RUN pip install -r requirements.txt
 
 
 COPY . .

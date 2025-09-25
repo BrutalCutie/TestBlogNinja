@@ -1,3 +1,5 @@
+import logging
+
 from ninja import Router
 from ninja_jwt.authentication import JWTAuth
 from config.utils import get_url_path
@@ -6,6 +8,9 @@ from .models import Article, Commentary, Category
 from .schema import ArticleSchema, ArticleGetSchema, ArticleUpdateSchema, CommentaryGetSchema, CommentarySchema, \
     CommentaryUpdateSchema, ArticleWithCommentsSchema
 from django.shortcuts import get_object_or_404
+
+
+logging.basicConfig(level=logging.INFO)
 
 router = Router()
 
@@ -30,6 +35,8 @@ def article_create(request, article: ArticleSchema):
         category=article_category,
         author=request.user
     )
+    logging.info(f"Пользователь {request.user} создаёт статью {article}")
+
     return article
 
 
@@ -50,6 +57,8 @@ def article_update(request, article_id: int, data: ArticleUpdateSchema):
     article = get_object_or_404(Article, id=article_id)
 
     if article.author != request.user:
+        logging.info(f"Пользователь {request.user} пытается изменить не свою статью {article}")
+
         raise NotAuthorPermissionsError
 
     update_data = data.dict(exclude_unset=True)  # Только переданные поля
@@ -62,6 +71,9 @@ def article_update(request, article_id: int, data: ArticleUpdateSchema):
             setattr(article, attr, value)
 
     article.save()
+
+    logging.info(f"Пользователь {request.user} обновляет статью {article}")
+
     return article
 
 
@@ -70,8 +82,11 @@ def article_update(request, article_id: int, data: ArticleUpdateSchema):
 def article_delete(request, article_id: int):
     article = get_object_or_404(Article, id=article_id)
     if article.author != request.user:
+        logging.info(f"Пользователь {request.user} пытается удалить не свою статью {article}")
         raise NotAuthorPermissionsError
     article.delete()
+
+    logging.info(f"Пользователь {request.user} удаляет статью {article}")
 
     return {"result": True, "details": "Статья удалена"}
 

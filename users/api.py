@@ -1,3 +1,5 @@
+import logging
+
 from django.contrib.auth import authenticate
 from ninja import Router
 from ninja.errors import HttpError
@@ -10,6 +12,8 @@ from .schema import UserSchema, LoginSchema
 
 router = Router()
 
+logging.basicConfig(level=logging.INFO)
+
 AUTH_TAG = ["Auth"]
 
 
@@ -18,14 +22,16 @@ def create_user(request, user_data: UserSchema):
     if User.objects.filter(username=user_data.username).exists():
         raise NotUniqueUsername
 
-    user_data = User(
+    user = User(
         username=user_data.username,
         first_name=user_data.first_name,
         last_name=user_data.last_name,
     )
-    user_data.set_password(user_data.password)
-    user_data.save()
-    return user_data
+    user.set_password(user_data.password)
+    user.save()
+    logging.info(f'Пользователь {user_data.username=} {user_data.id=} был создан')
+
+    return user
 
 
 @router.post('/login', tags=AUTH_TAG)
