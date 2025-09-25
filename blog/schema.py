@@ -15,6 +15,18 @@ class ArticleSchema(Schema):
     category: int
 
 
+class ArticleCommentariesSchema(Schema):
+    text: str
+
+
+class ArticleWithCommentsSchema(Schema):
+    id: int
+    title: str
+    text: str
+    category: CategorySchema
+    commentary_set: list[ArticleCommentariesSchema]
+
+
 class ArticleGetSchema(Schema):
     id: int
     title: str

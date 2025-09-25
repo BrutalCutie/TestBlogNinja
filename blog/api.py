@@ -4,7 +4,7 @@ from config.utils import get_url_path
 from config.custom_errors import NotAuthorPermissionsError
 from .models import Article, Commentary, Category
 from .schema import ArticleSchema, ArticleGetSchema, ArticleUpdateSchema, CommentaryGetSchema, CommentarySchema, \
-    CommentaryUpdateSchema
+    CommentaryUpdateSchema, ArticleWithCommentsSchema
 from django.shortcuts import get_object_or_404
 
 router = Router()
@@ -34,14 +34,14 @@ def article_create(request, article: ArticleSchema):
 
 
 # R
-@router.get(get_url_path(ARTICLE_URL_PATH, "{article_id}"), response=ArticleGetSchema, tags=ARTICLE_TAG)
+@router.get(get_url_path(ARTICLE_URL_PATH, "{article_id}"), response=ArticleWithCommentsSchema, tags=ARTICLE_TAG)
 def article_retrieve(request, article_id: int):
     return get_object_or_404(Article, id=article_id)
 
 
 @router.get(get_url_path(ARTICLE_URL_PATH), response=list[ArticleGetSchema], tags=ARTICLE_TAG)
 def articles_list(request):
-    return Article.objects.select_related('category').all()
+    return Article.objects.select_related('category').prefetch_related("commentary_set").all()
 
 
 # U
