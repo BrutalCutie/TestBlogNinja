@@ -1,0 +1,32 @@
+services:
+  database:
+    image: postgres:16.2-alpine
+    expose:
+      - "5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "-c", "pg_isready -U $POSTGRES_USER" ]
+      interval: 5s
+      retries: 5
+      timeout: 5s
+
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    env_file:
+      - ./.env
+
+  ninja:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - ./.env
+    volumes:
+      - .:/app
+    command:
+      sh -c "python manage.py migrate && python manage.py runserver"
+
+volumes:
+  pg_data:
